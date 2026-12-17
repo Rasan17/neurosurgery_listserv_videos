@@ -9,6 +9,8 @@ Two inputs:
      They are kept apart from the video list, so re-running the YouTube scripts can never wipe them.
 
 What it does:
+  - adds the videos in data/manual_additions.csv (videos entered by hand; where a video is also in
+    the export, the values entered by hand win)
   - leaves out "Personal / Travel Recording" videos
   - repairs Video_IDs that Excel turned into "#NAME?" (taken from the URL)
   - writes dates as dd/mm/yyyy whatever format came in
@@ -29,6 +31,7 @@ CATS = ROOT / "data" / "categories.csv"
 OUT_CSV = ROOT / "data" / "videos.csv"
 OUT_JS = ROOT / "data" / "videos.js"
 LECTURES = ROOT / "pipeline" / "naren1705_multi_lectures.csv"
+MANUAL = ROOT / "data" / "manual_additions.csv"
 ALIASES = ROOT / "data" / "people_aliases.csv"
 OUT_PEOPLE = ROOT / "data" / "people.js"
 EXCLUDE_RECORDING = {"Personal / Travel Recording"}
@@ -77,9 +80,18 @@ if CATS.exists():
     for r in read_csv(CATS):
         cats[r["Video_ID"]] = r
 
-# --- videos ---
+# --- videos: the export, plus hand-added videos (data/manual_additions.csv) ---
+source = read_csv(SRC)
+if MANUAL.exists():
+    by_id = {video_id(r): r for r in source}
+    for m in read_csv(MANUAL):
+        mid = video_id(m)
+        if mid in by_id:   # already in the export: the hand-entered values win where filled in
+            by_id[mid].update({k: v for k, v in m.items() if v})
+        else:
+            source.append(m)
 rows, new = [], []
-for r in read_csv(SRC):
+for r in source:
     if r.get("Recording of What") in EXCLUDE_RECORDING:
         continue
     r["Video_ID"] = video_id(r)

@@ -47,6 +47,7 @@ so it runs on GitHub Pages or straight from your computer: just open `index.html
 | `data/videos.js` | Data the website reads (generated) |
 | `data/videos.csv` | The same data as a spreadsheet (generated) |
 | `data/categories.csv` | **Categories for each video** (edit this) |
+| `data/manual_additions.csv` | Videos added by hand, kept across YouTube re-exports (edit this) |
 | `data/people.js` | People index and talks inside long recordings (generated) |
 | `data/people_aliases.csv` | Merges different spellings of the same person (edit this) |
 | `people.py` | Builds the People index (used by `build_data.py`) |

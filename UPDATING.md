@@ -68,6 +68,11 @@ Do steps 1–3, then give Claude `pipeline/naren1705_all_videos.csv` and ask it 
 
 ## Notes
 
+- **Adding a few videos by hand.** Add a row to `data/manual_additions.csv` (same columns as
+  `data/videos.csv`, dates as dd/mm/yyyy, speakers with their title, e.g. "Prof Nobuhito Morota"),
+  then run `python3 build_data.py`. These rows are kept when the YouTube export is re-run; if a video
+  is in both, the values you entered by hand win.
+
 - **People index.** Built automatically from the Speaker, Chair and Moderators columns, and from the
   talks listed in `pipeline/naren1705_multi_lectures.csv`. Spellings of the same person are merged
   when they differ only in title, middle initial or post-nominals (e.g. "Dr George Jallo" and
