@@ -3,6 +3,12 @@
 A searchable database and topic index of every video on the
 [Neurosurgery Research Listserv YouTube channel](https://www.youtube.com/@naren1705).
 
+**Live site:** https://rasan17.github.io/neurosurgery_listserv_videos/
+
+**Curated by Dr G Narenthiran** MB ChB FEBNS FRCS(SN)  
+Moderator-in-Chief, Neurosurgery Research Listserv  
+[www.neurotips.org](https://www.neurotips.org)
+
 It is a static website (plain HTML, CSS and JavaScript, with no server and no dependencies),
 so it runs on GitHub Pages or straight from your computer: just open `index.html`.
 
