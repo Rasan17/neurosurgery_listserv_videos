@@ -85,7 +85,7 @@
     if (!parts.length) return esc(field);
     const linked = parts.map((raw) => {
       const p = personByVariant.get(raw);
-      return p ? `<button class="link-btn" data-person="${esc(p.id)}" title="See all videos with ${esc(p.name)}">${esc(raw.replace(/\s*\((Convener|Organiser|Interviewer|Promo|Stream Clip)\)/i, ""))}</button>` : esc(raw);
+      return p ? `<button class="link-btn" data-person="${esc(p.id)}" title="See all videos with ${esc(p.name)}">${esc(p.name)}</button>` : esc(raw);
     });
     return linked.join("; ");
   }
@@ -643,7 +643,7 @@
     $("#p-talks").innerHTML = tk.length
       ? `<h3>Talks in this recording (${tk.length})</h3><ul class="talks">` + tk.map((t) => {
           const pp = personByVariant.get(t.sp);
-          const sp = pp ? `<button class="link-btn" data-person="${esc(pp.id)}">${esc(t.sp)}</button>` : esc(t.sp);
+          const sp = pp ? `<button class="link-btn" data-person="${esc(pp.id)}">${esc(pp.name)}</button>` : esc(t.sp);
           return `<li><a class="ts" href="${esc(t.u)}" target="_blank" rel="noopener" title="Open on YouTube at this talk">▶ ${esc(t.s)}</a><div>${esc(t.t)}<div class="sp">${sp}</div></div></li>`;
         }).join("") + `</ul>`
       : "";
