@@ -1,3 +1,5 @@
+<img src="assets/listserv-logo.jpg" alt="Neurosurgery Research Listserv logo" width="120" align="right">
+
 # Neurosurgery Research Listserv – Video Library
 
 A searchable database and topic index of every video on the
