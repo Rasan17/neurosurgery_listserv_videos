@@ -7,7 +7,7 @@ A searchable database and topic index of every video on the
 
 **Curated by Dr G Narenthiran** MB ChB FEBNS FRCS(SN)  
 Moderator-in-Chief, Neurosurgery Research Listserv  
-[www.neurotips.org](https://www.neurotips.org)
+[www.neurotips.org](https://www.neurotips.org) · [g.narenthiran@gmail.com](mailto:g.narenthiran@gmail.com)
 
 It is a static website (plain HTML, CSS and JavaScript, with no server and no dependencies),
 so it runs on GitHub Pages or straight from your computer: just open `index.html`.
