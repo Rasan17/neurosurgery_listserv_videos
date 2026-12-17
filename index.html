@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Neurosurgery Research Listserv – Video Library</title>
+<meta name="description" content="Searchable database and topic index of the videos on the Neurosurgery Research Listserv YouTube channel (@naren1705).">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <div>
+      <h1>Neurosurgery Research Listserv <span>Video Library</span></h1>
+      <p class="sub" id="stats">Loading…</p>
+    </div>
+    <a class="channel-link" href="https://www.youtube.com/@naren1705" target="_blank" rel="noopener">YouTube channel ↗</a>
+  </div>
+  <nav class="wrap tabs" role="tablist">
+    <button role="tab" id="tab-index" class="tab active" data-view="index" aria-selected="true">Index by category</button>
+    <button role="tab" id="tab-search" class="tab" data-view="search" aria-selected="false">Search the database</button>
+  </nav>
+</header>
+
+<main class="wrap">
+  <!-- ============ INDEX VIEW ============ -->
+  <section id="view-index" class="view active" aria-labelledby="tab-index">
+    <div class="index-layout">
+      <aside class="cat-sidebar">
+        <div class="sidebar-head">
+          <h2>Categories</h2>
+          <select id="cat-sort" aria-label="Sort categories">
+            <option value="alpha">A–Z</option>
+            <option value="count">Most videos</option>
+          </select>
+        </div>
+        <input type="search" id="cat-filter" placeholder="Filter categories…" aria-label="Filter categories">
+        <ul id="cat-list" class="cat-list"></ul>
+      </aside>
+      <div class="index-main">
+        <div id="index-overview"></div>
+        <div id="index-category" hidden>
+          <div class="cat-header">
+            <button class="link-btn" id="back-overview">← All categories</button>
+            <h2 id="cat-title"></h2>
+            <div class="cat-tools">
+              <input type="search" id="cat-inner-search" placeholder="Search within this category…" aria-label="Search within this category">
+              <select id="cat-inner-sort" aria-label="Sort videos">
+                <option value="date-desc">Newest first</option>
+                <option value="date-asc">Oldest first</option>
+                <option value="title-asc">Title A–Z</option>
+                <option value="views-desc">Most viewed</option>
+                <option value="len-desc">Longest</option>
+              </select>
+              <button class="btn ghost" id="cat-to-search">Combine with other categories →</button>
+            </div>
+            <p class="muted" id="cat-related"></p>
+          </div>
+          <ul id="cat-videos" class="video-cards"></ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SEARCH VIEW ============ -->
+  <section id="view-search" class="view" aria-labelledby="tab-search" hidden>
+    <div class="panel">
+      <label for="q" class="lbl">Search all fields</label>
+      <input type="search" id="q" class="big-search" placeholder='e.g. hydrocephalus jallo   ·   "low grade" OR glioma   ·   chiari -paediatric'>
+      <p class="hint">Words are combined with AND. Type <b>OR</b> between words for either, put phrases in "quotes", and use <b>-word</b> to exclude.</p>
+
+      <div class="filter-block">
+        <div class="filter-head">
+          <span class="lbl">Categories</span>
+          <div class="seg" role="radiogroup" aria-label="Category match mode">
+            <label><input type="radio" name="catmode" value="AND" checked> Match ALL selected (AND)</label>
+            <label><input type="radio" name="catmode" value="OR"> Match ANY selected (OR)</label>
+          </div>
+          <button class="link-btn" id="clear-cats">Clear</button>
+        </div>
+        <div id="cat-chips" class="chips"></div>
+      </div>
+
+      <details class="filter-block" id="adv">
+        <summary><span class="lbl">Advanced query builder</span> <span class="muted">— conditions on individual fields</span></summary>
+        <div class="filter-head">
+          <div class="seg" role="radiogroup" aria-label="Condition combine mode">
+            <label><input type="radio" name="condmode" value="AND" checked> All conditions (AND)</label>
+            <label><input type="radio" name="condmode" value="OR"> Any condition (OR)</label>
+          </div>
+        </div>
+        <div id="conditions"></div>
+        <button class="btn ghost" id="add-cond">+ Add condition</button>
+      </details>
+
+      <div class="filter-row">
+        <label>Type <select id="f-type"><option value="">Any</option></select></label>
+        <label>From year <select id="f-y1"></select></label>
+        <label>To year <select id="f-y2"></select></label>
+        <label>Length <select id="f-len">
+          <option value="">Any</option><option value="short">Under 10 min</option>
+          <option value="mid">10–60 min</option><option value="long">Over 1 hour</option></select></label>
+        <label class="chk"><input type="checkbox" id="f-multi"> Multi-lecture recordings only</label>
+        <button class="btn" id="reset-all">Reset all</button>
+      </div>
+    </div>
+
+    <div class="results-bar">
+      <strong id="result-count"></strong>
+      <span id="active-summary" class="muted"></span>
+      <span class="spacer"></span>
+      <button class="btn ghost" id="copy-link" title="Copy a link to this search">Copy link to search</button>
+      <button class="btn ghost" id="export-csv">Export results (CSV)</button>
+    </div>
+    <div class="table-wrap">
+      <table class="results" id="results">
+        <thead><tr>
+          <th data-sort="date">Date</th>
+          <th data-sort="title">Title</th>
+          <th data-sort="speaker">Speaker / presenter</th>
+          <th>Categories</th>
+          <th data-sort="len" class="num">Length</th>
+          <th data-sort="views" class="num">Views</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="pager" id="pager"></div>
+  </section>
+</main>
+
+<!-- ============ PROFILE VIEW ============ -->
+<div id="profile" class="overlay" hidden>
+  <div class="profile-card" role="dialog" aria-modal="true" aria-labelledby="p-title">
+    <div class="profile-top">
+      <button class="link-btn" id="p-prev" aria-label="Previous video">← Previous</button>
+      <span class="muted" id="p-pos"></span>
+      <button class="link-btn" id="p-next" aria-label="Next video">Next →</button>
+      <span class="spacer"></span>
+      <button class="close" id="p-close" aria-label="Close">×</button>
+    </div>
+    <div class="profile-body">
+      <div class="player" id="p-player"></div>
+      <div class="profile-info">
+        <h2 id="p-title"></h2>
+        <div id="p-cats" class="chips"></div>
+        <a id="p-url" class="btn watch" target="_blank" rel="noopener">▶ Watch on YouTube</a>
+        <dl id="p-fields" class="fields"></dl>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer class="wrap footer">
+  <p>Videos from the <a href="https://www.youtube.com/@naren1705" target="_blank" rel="noopener">Neurosurgery Research Listserv YouTube channel</a>. Data last updated <span id="updated">17 December 2026</span>.</p>
+</footer>
+
+<script src="data/videos.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
