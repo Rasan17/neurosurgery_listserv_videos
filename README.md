@@ -7,9 +7,11 @@ A searchable database and topic index of every video on the
 
 **Live site:** https://rasan17.github.io/neurosurgery_listserv_videos/
 
-**Curated by Dr G Narenthiran** MB ChB FEBNS FRCS(SN)  
+**Organised and curated by Dr G Narenthiran** MB ChB FEBNS FRCS(SN)  
 Moderator-in-Chief, Neurosurgery Research Listserv  
 [www.neurotips.org](https://www.neurotips.org) · [g.narenthiran@gmail.com](mailto:g.narenthiran@gmail.com)
+
+The meetings, webinars, courses and symposia in this library were organised by Dr G Narenthiran on behalf of the Neurosurgery Research Listserv.
 
 It is a static website (plain HTML, CSS and JavaScript, with no server and no dependencies),
 so it runs on GitHub Pages or straight from your computer: just open `index.html`.
