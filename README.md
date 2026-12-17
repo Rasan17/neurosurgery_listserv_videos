@@ -36,29 +36,19 @@ so it runs on GitHub Pages or straight from your computer: just open `index.html
 
 | File | Purpose |
 |---|---|
-| `index.html` | Page structure |
-| `style.css` | Styling |
-| `app.js` | Search, index and profile logic |
-| `data/videos.csv` | Source data (edit this) |
-| `data/videos.js` | Data used by the page, generated from the CSV |
-| `build_data.py` | Regenerates `data/videos.js` from `data/videos.csv` |
+| `index.html`, `style.css`, `app.js` | The website |
+| `data/videos.js` | Data the website reads (generated) |
+| `data/videos.csv` | The same data as a spreadsheet (generated) |
+| `data/categories.csv` | **Categories for each video** (edit this) |
+| `build_data.py` | Builds `data/videos.*` from the YouTube export + categories |
+| `pipeline/` | Scripts that pull the channel from YouTube and tidy it, with their latest outputs (Excel, SQLite, CSV) |
+| `UPDATING.md` | **Step-by-step guide to updating the library** |
 | `.nojekyll` | Tells GitHub Pages to serve the files as they are |
 
 ## Publish on GitHub Pages
 
-1. Create a new repository on GitHub called **neurosurgery_listserv_videos** (public).
-2. Upload all of these files, keeping the `data/` folder. You can drag the whole unzipped
-   folder onto *Add file → Upload files*.
-3. Go to **Settings → Pages**. Under *Build and deployment*, choose **Deploy from a branch**,
-   then branch **main** and folder **/ (root)**, and save.
-4. After a minute or two the site is live at `https://<your-github-username>.github.io/neurosurgery_listserv_videos/`.
+Already set up: Settings → Pages → Deploy from branch **main**, folder **/ (root)**.
 
 ## Updating the video list
 
-1. Replace `data/videos.csv` with the new export. Keep the same column headings, and use
-   `;` to separate categories, for example `Paediatric; Neurooncology`.
-2. Run `python3 build_data.py` (Python 3 only, no extra packages).
-3. Commit both `data/videos.csv` and `data/videos.js`.
-
-Note: Excel sometimes turns video IDs that begin with `-` into `#NAME?`. `build_data.py`
-recovers the correct ID from the URL column automatically.
+See **[UPDATING.md](UPDATING.md)**.
