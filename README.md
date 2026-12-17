@@ -30,6 +30,9 @@ so it runs on GitHub Pages or straight from your computer: just open `index.html
     for dates), combined with AND or OR.
   - Filters for type, year range, length and multi-lecture recordings. Columns can be sorted,
     and the results can be exported to CSV.
+- **People:** an index of every speaker, lecturer, chair and moderator, including the speakers of
+  individual talks inside long recordings. Each person has a page listing all their talks and sessions,
+  with links that start the recording at their talk.
 - **Profile view:** click any video to see all of its fields, play it in place, or open it on
   YouTube. Speaker, chair, moderator and event names are links to their other videos.
   Use ← and → to move through the list, and Esc to close.
@@ -44,6 +47,9 @@ so it runs on GitHub Pages or straight from your computer: just open `index.html
 | `data/videos.js` | Data the website reads (generated) |
 | `data/videos.csv` | The same data as a spreadsheet (generated) |
 | `data/categories.csv` | **Categories for each video** (edit this) |
+| `data/people.js` | People index and talks inside long recordings (generated) |
+| `data/people_aliases.csv` | Merges different spellings of the same person (edit this) |
+| `people.py` | Builds the People index (used by `build_data.py`) |
 | `build_data.py` | Builds `data/videos.*` from the YouTube export + categories |
 | `pipeline/` | Scripts that pull the channel from YouTube and tidy it, with their latest outputs (Excel, SQLite, CSV) |
 | `UPDATING.md` | **Step-by-step guide to updating the library** |

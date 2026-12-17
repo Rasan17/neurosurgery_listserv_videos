@@ -29,6 +29,7 @@
   </div>
   <nav class="wrap tabs" role="tablist">
     <button role="tab" id="tab-index" class="tab active" data-view="index" aria-selected="true">Index by category</button>
+    <button role="tab" id="tab-people" class="tab" data-view="people" aria-selected="false">People</button>
     <button role="tab" id="tab-search" class="tab" data-view="search" aria-selected="false">Search the database</button>
   </nav>
 </header>
@@ -70,6 +71,37 @@
           <ul id="cat-videos" class="video-cards"></ul>
         </div>
       </div>
+    </div>
+  </section>
+
+  <!-- ============ PEOPLE VIEW ============ -->
+  <section id="view-people" class="view" aria-labelledby="tab-people" hidden>
+    <div id="people-list">
+      <div class="people-intro">
+        <h2>Speakers, chairs and moderators</h2>
+        <p id="people-thanks" class="muted"></p>
+      </div>
+      <div class="people-tools">
+        <input type="search" id="people-q" placeholder="Find a person…" aria-label="Find a person">
+        <select id="people-role" aria-label="Role">
+          <option value="">All contributors</option>
+          <option value="Speaker">Speakers / lecturers</option>
+          <option value="Chair">Chairs</option>
+          <option value="Moderator">Moderators</option>
+        </select>
+        <select id="people-sort" aria-label="Sort people">
+          <option value="alpha">Surname A–Z</option>
+          <option value="count">Most contributions</option>
+        </select>
+      </div>
+      <nav id="people-letters" class="letters" aria-label="Jump to letter"></nav>
+      <div id="people-grid"></div>
+    </div>
+    <div id="person-page" hidden>
+      <button class="link-btn" id="person-back">← All people</button>
+      <h2 id="person-name"></h2>
+      <p id="person-summary" class="muted"></p>
+      <div id="person-sections"></div>
     </div>
   </section>
 
@@ -157,6 +189,7 @@
         <div id="p-cats" class="chips"></div>
         <a id="p-url" class="btn watch" target="_blank" rel="noopener">▶ Watch on YouTube</a>
         <dl id="p-fields" class="fields"></dl>
+        <div id="p-talks"></div>
       </div>
     </div>
   </div>
@@ -167,6 +200,7 @@
 </footer>
 
 <script src="data/videos.js"></script>
+<script src="data/people.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

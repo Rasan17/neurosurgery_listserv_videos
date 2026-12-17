@@ -68,6 +68,13 @@ Do steps 1–3, then give Claude `pipeline/naren1705_all_videos.csv` and ask it 
 
 ## Notes
 
+- **People index.** Built automatically from the Speaker, Chair and Moderators columns, and from the
+  talks listed in `pipeline/naren1705_multi_lectures.csv`. Spellings of the same person are merged
+  when they differ only in title, middle initial or post-nominals (e.g. "Dr George Jallo" and
+  "Prof George I Jallo"). If one person still appears twice, add a row to `data/people_aliases.csv`
+  (`Variant,Canonical`, e.g. `Prof Di Rocco,Prof Federico Di Rocco`) and run `python3 build_data.py`.
+  Group labels such as "Session Co-Chair" or "WNWC-2021 Day 2 Faculty" are left out.
+
 - `export_channel_csv.py` is an older version that reads only the *Videos* tab.
   Use `export_channel_full.py`, which also reads *Live* and *Shorts*.
 - Personal and travel clips (type "Personal / Travel Recording") are left off the website automatically.

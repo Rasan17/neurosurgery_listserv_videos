@@ -60,6 +60,35 @@
     return { ...v, _i: i, _d, _t: _d ? _d.getTime() : 0, _y: y || null, _cats, _hay };
   });
   const byId = new Map(DATA.map((v) => [v.Video_ID, v]));
+  const TALKS = window.TALKS || {};
+  const PEOPLE = window.PEOPLE || [];
+  // talks inside long recordings are searchable through their parent video
+  DATA.forEach((v) => { (TALKS[v.Video_ID] || []).forEach((t) => (v._hay += " \u0001 " + norm(t.t + " " + t.sp))); });
+  const personById = new Map(PEOPLE.map((p) => [p.id, p]));
+  const personByVariant = new Map();
+  PEOPLE.forEach((p) => p.variants.forEach((n) => personByVariant.set(n.trim(), p)));
+  PEOPLE.forEach((p) => {
+    p._n = { Speaker: 0, Chair: 0, Moderator: 0 };
+    p.items.forEach((e) => p._n[e.r]++);
+    p._total = p.items.length;
+    p._hay = norm(p.name + " " + p.variants.join(" "));
+    p._letter = (p.sort[0] || "#").toUpperCase();
+  });
+  function splitPeople(field) {
+    let s = String(field || "").trim();
+    const m = s.match(/^Multiple Speakers\s*\((.*)\)\s*$/i);
+    if (m) s = m[1];
+    return s.split(/;|\s&\s|\s\/\s/).map((x) => x.trim()).filter(Boolean);
+  }
+  function personLinks(field) {
+    const parts = splitPeople(field);
+    if (!parts.length) return esc(field);
+    const linked = parts.map((raw) => {
+      const p = personByVariant.get(raw);
+      return p ? `<button class="link-btn" data-person="${esc(p.id)}" title="See all videos with ${esc(p.name)}">${esc(raw.replace(/\s*\((Convener|Organiser|Interviewer|Promo|Stream Clip)\)/i, ""))}</button>` : esc(raw);
+    });
+    return linked.join("; ");
+  }
   const CATS = (() => {
     const m = new Map();
     DATA.forEach((v) => v._cats.forEach((c) => m.set(c, (m.get(c) || 0) + 1)));
@@ -95,6 +124,7 @@
   $$(".tab").forEach((t) => t.addEventListener("click", () => {
     showView(t.dataset.view);
     if (t.dataset.view === "search") { runSearch(); setHash(searchHash()); }
+    else if (t.dataset.view === "people") { openPerson(null); }
     else setHash(indexState.cat ? "cat=" + encodeURIComponent(indexState.cat) : "");
   }));
 
@@ -203,6 +233,97 @@
   $("#cat-videos").addEventListener("keydown", (e) => {
     const card = e.target.closest(".vcard");
     if (card && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); openProfile(catContext, +card.dataset.i); }
+  });
+
+  // =====================================================
+  //                       PEOPLE
+  // =====================================================
+  const ROLE_LABEL = { Speaker: ["talk", "talks"], Chair: ["chaired", "chaired"], Moderator: ["moderated", "moderated"] };
+  function roleSummary(p) {
+    return ["Speaker", "Chair", "Moderator"].filter((r) => p._n[r]).map((r) => {
+      const n = p._n[r], w = r === "Speaker" ? (n === 1 ? "talk" : "talks") : ROLE_LABEL[r][0];
+      return `<span class="role-tag ${r}">${n} ${w}</span>`;
+    }).join("");
+  }
+  const nSpeakers = PEOPLE.filter((p) => p._n.Speaker).length;
+  $("#people-thanks").innerHTML = `With thanks to the <b>${PEOPLE.length}</b> colleagues who contributed to these meetings: <b>${nSpeakers}</b> speakers and lecturers, and the chairs and moderators who made the sessions possible. Select a name to see all of that person’s talks and sessions.`;
+  const peopleState = { q: "", role: "", sort: "alpha", person: null };
+  function renderPeople() {
+    const q = norm(peopleState.q), role = peopleState.role;
+    let list = PEOPLE.filter((p) => (!q || p._hay.includes(q)) && (!role || p._n[role]));
+    if (peopleState.sort === "count") list = [...list].sort((a, b) => (role ? b._n[role] - a._n[role] : b._total - a._total) || a.sort.localeCompare(b.sort));
+    const card = (p) => `<button class="pcard" data-person="${esc(p.id)}"><span class="nm">${esc(p.name)}</span><span class="rl">${roleSummary(p)}</span></button>`;
+    const letters = [...new Set(list.map((p) => p._letter))];
+    if (peopleState.sort === "alpha") {
+      const groups = {};
+      list.forEach((p) => (groups[p._letter] = groups[p._letter] || []).push(p));
+      $("#people-grid").innerHTML = Object.keys(groups).sort().map((L) =>
+        `<h3 class="letter-head" id="letter-${L}">${L}</h3><div class="people-grid">${groups[L].map(card).join("")}</div>`).join("") || `<p class="empty">No one matches.</p>`;
+    } else {
+      $("#people-grid").innerHTML = list.length ? `<div class="people-grid">${list.map(card).join("")}</div>` : `<p class="empty">No one matches.</p>`;
+    }
+    const all = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+    $("#people-letters").innerHTML = peopleState.sort === "alpha"
+      ? all.map((L) => `<button data-letter="${L}" ${letters.includes(L) ? "" : "disabled"}>${L}</button>`).join("") : "";
+  }
+  $("#people-q").addEventListener("input", (e) => { peopleState.q = e.target.value; renderPeople(); });
+  $("#people-role").addEventListener("change", (e) => { peopleState.role = e.target.value; renderPeople(); });
+  $("#people-sort").addEventListener("change", (e) => { peopleState.sort = e.target.value; renderPeople(); });
+  $("#people-letters").addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-letter]");
+    if (b) document.getElementById("letter-" + b.dataset.letter)?.scrollIntoView({ behavior: "smooth" });
+  });
+  $("#people-grid").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-person]");
+    if (b) openPerson(b.dataset.person);
+  });
+
+  let personContext = [];
+  function openPerson(id, push = true) {
+    const p = id ? personById.get(id) : null;
+    peopleState.person = p ? p.id : null;
+    showView("people");
+    $("#people-list").hidden = !!p;
+    $("#person-page").hidden = !p;
+    if (!p) { renderPeople(); if (push) setHash("view=people"); return; }
+    $("#person-name").textContent = p.name;
+    const other = p.variants.filter((n) => n.replace(/\s*\(.*?\)/g, "").trim() !== p.name);
+    $("#person-summary").innerHTML = roleSummary(p) + (other.length ? `<br><span class="ack">Also listed as: ${other.map(esc).join(" · ")}</span>` : "");
+    personContext = [];
+    const sections = [["Speaker", "Talks and lectures"], ["Chair", "Sessions chaired"], ["Moderator", "Sessions moderated"]];
+    $("#person-sections").innerHTML = sections.map(([role, label]) => {
+      const items = p.items.filter((e) => e.r === role && byId.has(e.v))
+        .map((e) => ({ e, v: byId.get(e.v) }))
+        .sort((a, b) => b.v._t - a.v._t || (+a.e.n || 0) - (+b.e.n || 0));
+      if (!items.length) return "";
+      return `<section class="psec"><h3>${label} <span class="count">(${items.length})</span></h3><ul class="plist">` +
+        items.map(({ e, v }) => {
+          personContext.push(v);
+          const i = personContext.length - 1;
+          const title = e.t ? esc(e.t) : esc(v.Title);
+          const within = e.t ? `<div class="meta">Part of: ${esc(v.Title)}</div>` : "";
+          const start = e.s ? ` · <a class="ts" href="${esc(e.u)}" target="_blank" rel="noopener" title="Open on YouTube at the start of this talk">▶ starts at ${esc(e.s)}</a>` : "";
+          return `<li class="pitem" tabindex="0" data-i="${i}">
+            <div class="thumb"><img loading="lazy" src="${thumb(v)}" alt=""><span class="dur">${esc(fmtLen(v))}</span></div>
+            <div><h4>${title}</h4>${within}
+              <div class="meta">${esc(fmtDate(v))} · ${esc(v["Recording of What"])}${start}</div>
+              <div class="chips">${v._cats.map((c) => chip(c)).join("")}</div></div></li>`;
+        }).join("") + `</ul></section>`;
+    }).join("");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    if (push) setHash("person=" + encodeURIComponent(p.id));
+  }
+  $("#person-back").addEventListener("click", () => openPerson(null));
+  $("#person-sections").addEventListener("click", (e) => {
+    if (e.target.closest("a")) return;
+    const c = e.target.closest(".chip");
+    if (c) { openCategory(c.dataset.cat); return; }
+    const li = e.target.closest(".pitem");
+    if (li) openProfile(personContext, +li.dataset.i);
+  });
+  $("#person-sections").addEventListener("keydown", (e) => {
+    const li = e.target.closest(".pitem");
+    if (li && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); openProfile(personContext, +li.dataset.i); }
   });
 
   // =====================================================
@@ -511,11 +632,21 @@
       if (k === "URL") val = `<a href="${esc(v.URL)}" target="_blank" rel="noopener">${esc(v.URL)}</a>`;
       else if (k === "Date") val = `${esc(fmtDate(v))} <span class="muted">(${esc(v.Date)})</span>`;
       else if (NUMERIC.has(k)) val = fmtN(val);
-      else if (k === "Name of the Speaker or Presenter" || k === "Chair" || k === "Moderators" || k === "Recording of What")
+      else if (k === "Name of the Speaker or Presenter" || k === "Chair" || k === "Moderators")
+        val = personLinks(val);
+      else if (k === "Recording of What")
         val = `<button class="link-btn" data-find="${esc(k)}" data-val="${esc(val)}" title="Find other videos with this ${esc(label.toLowerCase())}">${esc(val)}</button>`;
       else val = esc(val);
       return `<dt>${esc(label)}</dt><dd>${val}</dd>`;
     }).join("");
+    const tk = TALKS[v.Video_ID] || [];
+    $("#p-talks").innerHTML = tk.length
+      ? `<h3>Talks in this recording (${tk.length})</h3><ul class="talks">` + tk.map((t) => {
+          const pp = personByVariant.get(t.sp);
+          const sp = pp ? `<button class="link-btn" data-person="${esc(pp.id)}">${esc(t.sp)}</button>` : esc(t.sp);
+          return `<li><a class="ts" href="${esc(t.u)}" target="_blank" rel="noopener" title="Open on YouTube at this talk">▶ ${esc(t.s)}</a><div>${esc(t.t)}<div class="sp">${sp}</div></div></li>`;
+        }).join("") + `</ul>`
+      : "";
     $("#p-pos").textContent = list.length > 1 ? `${i + 1} of ${list.length}` : "";
     $("#p-prev").disabled = i === 0;
     $("#p-next").disabled = i >= list.length - 1;
@@ -526,7 +657,9 @@
     $("#profile").hidden = true;
     $("#p-player").innerHTML = "";
     document.body.style.overflow = "";
-    setHash(currentView === "search" ? searchHash() : indexState.cat ? "cat=" + encodeURIComponent(indexState.cat) : "", true);
+    setHash(currentView === "search" ? searchHash()
+      : currentView === "people" ? (peopleState.person ? "person=" + encodeURIComponent(peopleState.person) : "view=people")
+      : indexState.cat ? "cat=" + encodeURIComponent(indexState.cat) : "", true);
     lastFocus?.focus?.();
   }
   $("#p-close").addEventListener("click", closeProfile);
@@ -543,7 +676,15 @@
     $("#profile").hidden = true; $("#p-player").innerHTML = ""; document.body.style.overflow = "";
     openCategory(c.dataset.cat);
   });
+  function profileToPerson(e) {
+    const b = e.target.closest("[data-person]"); if (!b) return false;
+    $("#profile").hidden = true; $("#p-player").innerHTML = ""; document.body.style.overflow = "";
+    openPerson(b.dataset.person);
+    return true;
+  }
+  $("#p-talks").addEventListener("click", profileToPerson);
   $("#p-fields").addEventListener("click", (e) => {
+    if (profileToPerson(e)) return;
     const b = e.target.closest("[data-find]"); if (!b) return;
     $("#profile").hidden = true; $("#p-player").innerHTML = ""; document.body.style.overflow = "";
     resetSearch(false);
@@ -598,6 +739,8 @@
       ["type", "y1", "y2", "len"].forEach((k) => (s[k] = p.get(k) || ""));
       s.multi = p.get("multi") === "1";
       showView("search"); syncSearchUI(); runSearch();
+    } else if (p.get("person") || p.get("view") === "people") {
+      openPerson(p.get("person"), false);
     } else if (p.get("cat")) {
       openCategory(p.get("cat"), false);
     } else if (!p.get("v")) {
