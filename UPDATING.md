@@ -73,6 +73,9 @@ Do steps 1–3, then give Claude `pipeline/naren1705_all_videos.csv` and ask it 
   then run `python3 build_data.py`. These rows are kept when the YouTube export is re-run; if a video
   is in both, the values you entered by hand win.
 
+- **Linking parts to a full recording.** If a long recording is also uploaded in parts, list the parts in
+  `data/manual_talks.csv` (Parent_Video_ID = the full recording, Lecture_Order, Title, speaker, URL of the
+  part). The full recording's page then lists the parts. Add a Start_Timestamp if you know it.
 - **People index.** Built automatically from the Speaker, Chair and Moderators columns, and from the
   talks listed in `pipeline/naren1705_multi_lectures.csv`. Spellings of the same person are merged
   when they differ only in title, middle initial or post-nominals (e.g. "Dr George Jallo" and

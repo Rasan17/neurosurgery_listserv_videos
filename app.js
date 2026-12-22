@@ -302,7 +302,7 @@
           const i = personContext.length - 1;
           const title = e.t ? esc(e.t) : esc(v.Title);
           const within = e.t ? `<div class="meta">Part of: ${esc(v.Title)}</div>` : "";
-          const start = e.s ? ` · <a class="ts" href="${esc(e.u)}" target="_blank" rel="noopener" title="Open on YouTube at the start of this talk">▶ starts at ${esc(e.s)}</a>` : "";
+          const start = e.s ? ` · <a class="ts" href="${esc(e.u)}" target="_blank" rel="noopener" title="Open on YouTube at the start of this talk">▶ starts at ${esc(e.s)}</a>` : (e.u ? ` · <a class="ts" href="${esc(e.u)}" target="_blank" rel="noopener">▶ watch this part</a>` : "");
           return `<li class="pitem" tabindex="0" data-i="${i}">
             <div class="thumb"><img loading="lazy" src="${thumb(v)}" alt=""><span class="dur">${esc(fmtLen(v))}</span></div>
             <div><h4>${title}</h4>${within}
@@ -644,7 +644,7 @@
       ? `<h3>Talks in this recording (${tk.length})</h3><ul class="talks">` + tk.map((t) => {
           const pp = personByVariant.get(t.sp);
           const sp = pp ? `<button class="link-btn" data-person="${esc(pp.id)}">${esc(pp.name)}</button>` : esc(t.sp);
-          return `<li><a class="ts" href="${esc(t.u)}" target="_blank" rel="noopener" title="Open on YouTube at this talk">▶ ${esc(t.s)}</a><div>${esc(t.t)}<div class="sp">${sp}</div></div></li>`;
+          return `<li><a class="ts" href="${esc(t.u)}" target="_blank" rel="noopener" title="Open this talk on YouTube">▶ ${esc(t.s || "Part " + t.n)}</a><div>${esc(t.t)}<div class="sp">${sp}</div></div></li>`;
         }).join("") + `</ul>`
       : "";
     $("#p-pos").textContent = list.length > 1 ? `${i + 1} of ${list.length}` : "";
